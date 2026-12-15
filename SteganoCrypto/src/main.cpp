@@ -17,7 +17,7 @@ using namespace std;
 
 static bool is_project_folder(const QDir& folder) {
     return QFileInfo(folder.filePath("CMakeLists.txt")).isFile() &&
-           QFileInfo(folder.filePath("passwords/README.md")).isFile();
+           QFileInfo(folder.filePath("src/core/auth.cpp")).isFile();
 }
 
 static QString account_folder() {

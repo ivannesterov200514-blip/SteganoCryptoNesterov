@@ -25,8 +25,13 @@ void prepare_account(const fs::path& folder) {
     fs::permissions(folder, fs::perms::owner_all);
     account_file = folder / "account.bin";
 
-    const fs::path old_file = "account.bin";
-    if (account_exists() || !file_exists(old_file))
+    if (account_exists())
+        return;
+
+    fs::path old_file = "passwords/account.bin";
+    if (!file_exists(old_file))
+        old_file = "account.bin";
+    if (!file_exists(old_file))
         return;
 
     ifstream input(old_file, ios::binary);
