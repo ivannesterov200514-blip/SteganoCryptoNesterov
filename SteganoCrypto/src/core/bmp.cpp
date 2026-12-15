@@ -108,7 +108,6 @@ void BmpPixels::copy_remaining() {
 }
 
 char* BmpPixels::take_bytes(size_t count) {
-    // тут перенос пары если она на границе блока байтов
     if (loaded - position < count) {
         if (output && position != 0)
             write_block(*output, buffer.data(), position);

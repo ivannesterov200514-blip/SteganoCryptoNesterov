@@ -8,14 +8,39 @@
 
 using namespace std;
 
-static const char ACCOUNT_FILE[] = "account.bin";
+namespace fs = filesystem;
+
+static fs::path account_file = "passwords/account.bin";
 static const string SIGNATURE = "STGAUTH1";
 static const uint32_t ITERATIONS = 600000;
 using Salt = array<unsigned char, 16>;
 using Hash = array<unsigned char, 32>;
+static const size_t ACCOUNT_SIZE = 8 + sizeof(uint32_t) + sizeof(Salt) + sizeof(Hash);
+
+void prepare_account(const fs::path& folder) {
+    fs::create_directories(folder);
+    if (!fs::is_directory(fs::symlink_status(folder)))
+        throw runtime_error("Папка passwords недоступна");
+
+    fs::permissions(folder, fs::perms::owner_all);
+    account_file = folder / "account.bin";
+
+    const fs::path old_file = "account.bin";
+    if (account_exists() || !file_exists(old_file))
+        return;
+
+    ifstream input(old_file, ios::binary);
+    array<char, ACCOUNT_SIZE> data;
+    if (!input.read(data.data(), data.size()) || input.peek() != char_traits<char>::eof() || input.bad())
+        throw runtime_error("Не удалось прочитать прежние учётные данные");
+
+    FileWriter output(account_file);
+    write_block(output.stream(), data.data(), data.size());
+    output.save(false);
+}
 
 bool account_exists() {
-    return file_exists(ACCOUNT_FILE);
+    return file_exists(account_file);
 }
 
 bool valid_password(const string& password) {
@@ -41,7 +66,7 @@ void register_account(const string& password) {
 
     const Hash hash = password_hash(password, salt, ITERATIONS);
 
-    FileWriter output(ACCOUNT_FILE);
+    FileWriter output(account_file);
     ofstream& file = output.stream();
     file << SIGNATURE;
     write_number(file, ITERATIONS);
@@ -52,7 +77,7 @@ void register_account(const string& password) {
 }
 
 bool check_password(const string& password) {
-    ifstream file(ACCOUNT_FILE, ios::binary);
+    ifstream file(account_file, ios::binary);
     string signature(SIGNATURE.size(), '\0');
     file.read(signature.data(), signature.size());
 

@@ -67,11 +67,6 @@ void PvdStream::put(uint8_t byte) {
     }
 }
 
-void PvdStream::write(const uint8_t* bytes, size_t count) {
-    for (size_t i = 0; i < count; i++)
-        put(bytes[i]);
-}
-
 void PvdStream::finish() {
     if (pending != 0) {
         value <<= range.bits - pending;
@@ -91,11 +86,6 @@ uint8_t PvdStream::get() {
         result = static_cast<uint8_t>((result << 1) | ((value >> pending) & 1u));
     }
     return result;
-}
-
-void PvdStream::read(uint8_t* bytes, size_t count) {
-    for (size_t i = 0; i < count; i++)
-        bytes[i] = get();
 }
 
 uint64_t PvdStream::capacity() {
